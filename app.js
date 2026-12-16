@@ -76,7 +76,11 @@ app.get("/", async (req, res) => {
         if (req.query.page !== undefined) {
             const requested = Number(req.query.page);
             if (!Number.isInteger(requested) || requested <= 1) return res.redirect("/");
-            if (requested > totalPages) return res.redirect(`/?page=${totalPages}`);
+            if (requested > totalPages) {
+                // Page 1's address is plain "/", so send it there directly
+                // rather than to "/?page=1" (which would redirect a second time).
+                return res.redirect(totalPages === 1 ? "/" : `/?page=${totalPages}`);
+            }
             currentPage = requested;
         }
 
