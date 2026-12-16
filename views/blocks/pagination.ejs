@@ -1,0 +1,30 @@
+<%#
+  Page links under the post list. Expects `currentPage`, `totalPages` and
+  `pageItems` (from pagination.js). Hidden when everything fits on one page.
+  Links end in #main-posts so a new page opens at the posts, not the banner.
+  Page 1 is plain "/" so the home page has a single address (better for
+  search engines than "/" and "/?page=1" both existing).
+%>
+<% if (totalPages > 1) { %>
+<% const pageUrl = (n) => (n === 1 ? "/#main-posts" : `/?page=${n}#main-posts`); %>
+<nav class="pagination-wrapper mt-4 pt-lg-3 text-center" aria-label="Pages of posts">
+    <ul class="page-pagination">
+        <% if (currentPage > 1) { %>
+            <li><a class="next" href="<%= pageUrl(currentPage - 1) %>" rel="prev"><span class="fa fa-angle-left" aria-hidden="true"></span> Prev<span class="sr-only">ious page</span></a></li>
+        <% } %>
+        <% pageItems.forEach((item) => { %>
+            <% if (item === "gap") { %>
+                <li><span class="page-gap" aria-hidden="true">…</span></li>
+            <% } else if (item === currentPage) { %>
+                <li><span aria-current="page" class="page-numbers current"><span class="sr-only">Page </span><%= item %></span></li>
+            <% } else { %>
+                <li><a class="page-numbers" href="<%= pageUrl(item) %>"><span class="sr-only">Page </span><%= item %></a></li>
+            <% } %>
+        <% }) %>
+        <% if (currentPage < totalPages) { %>
+            <li><a class="next" href="<%= pageUrl(currentPage + 1) %>" rel="next">Next<span class="sr-only"> page</span> <span class="fa fa-angle-right" aria-hidden="true"></span></a></li>
+        <% } %>
+    </ul>
+    <p class="page-summary mt-3 mb-0">Page <%= currentPage %> of <%= totalPages %></p>
+</nav>
+<% } %>

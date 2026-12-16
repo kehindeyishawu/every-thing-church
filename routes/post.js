@@ -15,6 +15,7 @@ router.patch("/:id", isLoggedIn, postAuthorization, (req, res)=>{
     let postImage = req.body.image;
     delete req.body.image;
     req.body.contentBody = sanitizeHtml(req.body.contentBody, {allowedAttributes: false});
+    req.body.lastUpdated = Date.now(); // shown as "Last updated" on the dashboard
     blogPost.findByIdAndUpdate(req.params.id, req.body, (err, updatedPost)=>{
         if (err){
             req.flash("error", err.message)
@@ -46,8 +47,9 @@ router.get("/new", isLoggedIn, (req, res)=>{
 
 router.post("/", isLoggedIn, (req, res)=>{
     if(req.body.title.length > 55 || req.body.title.length < 6){
-        req.flash("error", "Title length not within required range")
-        return res.render("posts-form")
+        // Redirect (not render) so the flash message shows; there is no "posts-form" view
+        req.flash("error", "The title must be between 6 and 55 characters")
+        return res.redirect("/post/new")
     }
     
     const {firstName, lastName, id} = req.user;

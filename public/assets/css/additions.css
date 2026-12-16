@@ -1,0 +1,247 @@
+/*
+  Styles added on top of the template (style-starter.css): the writer's
+  dashboard and the home page's page links. Everything uses the template's
+  colour variables (--heading-color, --bg-grey, ...), so the light and dark
+  themes both work without extra rules.
+*/
+
+/* Secondary text in the new parts. The template's paragraph grey (#858585)
+   is only 3.7:1 on white, below the 4.5:1 that small text needs, so these
+   use a darker grey in the light theme and the template's own text colour
+   in the dark theme (already readable there). */
+:root {
+  --muted-text: #595959;
+}
+/* The template also fades every paragraph to 80% opacity, which would pull
+   this grey back below 4.5:1, so the new paragraphs stay fully opaque. */
+.page-summary,
+.dash-intro,
+.dash-empty p {
+  opacity: 1;
+}
+/* Same fix for the one-line summary on each home page card */
+#main-posts .course-details p {
+  opacity: 1;
+  color: var(--muted-text);
+}
+[data-theme="dark"] {
+  --muted-text: var(--font-color);
+}
+
+/* ---------- Home page: page links ---------- */
+ul.page-pagination li span.page-gap {
+  display: block;
+  padding: 8px 6px;
+  color: var(--muted-text);
+  font-weight: 700;
+}
+.page-summary {
+  font-size: 0.9rem;
+  color: var(--muted-text);
+}
+
+/* ---------- Dashboard ---------- */
+.dash-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
+}
+.dash-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--heading-color);
+  margin: 0;
+}
+.dash-intro {
+  margin: 0.25rem 0 0;
+  color: var(--muted-text);
+}
+
+/* Three numbers above the table */
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.dash-stat {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--border-radius);
+  background: var(--bg-grey);
+}
+.dash-stat-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted-text);
+}
+.dash-stat-value {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--heading-color);
+}
+
+/* The posts table */
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--heading-color);
+}
+.dash-table caption {
+  caption-side: top;
+  padding: 0 0 0.75rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--heading-color);
+}
+.dash-table th,
+.dash-table td {
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid var(--border-color-light);
+  text-align: left;
+  vertical-align: middle;
+}
+.dash-table thead th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-text);
+  border-bottom-width: 2px;
+}
+.dash-table tbody tr:hover {
+  background: var(--bg-grey);
+}
+.dash-post-title {
+  font-weight: 700;
+  color: var(--heading-color);
+}
+.dash-post-title:hover,
+.dash-post-title:focus {
+  color: var(--primary-color);
+}
+.dash-category {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--border-radius-full);
+  background: var(--bg-grey);
+  border: 1px solid var(--border-color-light);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.dash-date {
+  white-space: nowrap;
+}
+.dash-actions {
+  display: flex;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.dash-actions form {
+  margin: 0;
+}
+/* Text buttons with an icon: clearer than icon-only, and big enough to tap */
+.dash-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--heading-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dash-action:hover,
+.dash-action:focus {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  text-decoration: none;
+}
+.dash-action-delete:hover,
+.dash-action-delete:focus {
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+.dash-empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--border-color-light);
+  border-radius: var(--border-radius);
+  color: var(--muted-text);
+}
+
+/* Phones and small tablets: each row becomes a card, with the column name
+   written before each value (from the cell's data-label), because a
+   six-column table doesn't fit a narrow screen. */
+@media (max-width: 767px) {
+  .dash-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .dash-table tbody tr {
+    display: block;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color-light);
+    border-radius: var(--border-radius);
+    background: var(--bg-grey);
+  }
+  .dash-table tbody tr:hover {
+    background: var(--bg-grey);
+  }
+  .dash-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 0;
+  }
+  .dash-table td::before {
+    content: attr(data-label);
+    font-size: 0.85rem;
+    color: var(--muted-text);
+  }
+  /* The title row spans the card, with no label */
+  .dash-table td.dash-cell-title {
+    display: block;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border-color-light);
+  }
+  .dash-table td.dash-cell-title::before {
+    content: none;
+  }
+  .dash-table td.dash-cell-actions {
+    padding-top: 0.6rem;
+  }
+}
+
+/* ---------- Home page: category label on each card ---------- */
+/* The template styles only a.receipe (a link to "#reciepe", which went
+   nowhere). The label is now plain text, so it gets the same pill here.
+   Its purple is a little deeper than the template's #7f87de: white on that
+   was 3.3:1, too faint for 12px text; #5f67c8 is 4.9:1. */
+span.receipe {
+  display: inline-block;
+  margin-bottom: 5px;
+  padding: 3px 20px;
+  border-radius: 35px;
+  background: #5f67c8;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}

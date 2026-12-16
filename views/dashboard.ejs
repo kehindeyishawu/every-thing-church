@@ -12,25 +12,9 @@
     <link href="//fonts.googleapis.com/css?family=Nunito:400,700&display=swap" rel="stylesheet">
     <link href="//fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
-    <!-- Template CSS -->
-    <link rel="stylesheet" href="assets/css/style-starter.css">
-    <style>
-        table {
-            color: var(--heading-color) !important;
-        }
-
-        table a {
-            color: var(--heading-color) !important;
-        }
-        #inputState{
-            background-color: transparent;
-            font-size: 1rem;
-            cursor: pointer;
-        }
-        #inputState:focus{
-            box-shadow: none;
-        }
-    </style>
+    <!-- Template CSS, then the additions for this page (additions.css) -->
+    <link rel="stylesheet" href="/assets/css/style-starter.css">
+    <link rel="stylesheet" href="/assets/css/additions.css">
 </head>
 
 <body>
@@ -38,64 +22,83 @@
     <%-include("./blocks/header-2")%>
         <!--/header-->
 
-        <main class="py-4">
-            <h2 class="text-center font-weight-bold mt-5 py-lg-5 pt-sm-3 display-4">Welcome <%=`${currentUser.firstName} ${currentUser.lastName}`%></h2>
-            <div class="container">
-                <div class="row">
-                    <a href="/post/new" class="btn btn-sm btn-style btn-primary mt-5 mb-4 col-12 col-md-3">Create Post <i
-                            class="fa fa-plus" aria-hidden="true"></i></a>
+        <main class="py-5" id="main">
+            <div class="container py-lg-4">
+                <div class="dash-header">
+                    <div>
+                        <h1 class="dash-title">Your posts</h1>
+                        <p class="dash-intro">Welcome back, <%= currentUser.firstName %>. Write, edit and remove your posts here.</p>
+                    </div>
+                    <a href="/post/new" class="btn btn-style btn-primary">
+                        <span class="fa fa-plus mr-1" aria-hidden="true"></span> Create post
+                    </a>
                 </div>
-                <h3 class="title-big mb-4">Overview</h3>
-                <p class="mb-sm-5 mb-4">Your Dashboard serves as a control center for you to manage all your posts. If
-                    you need help navigating, you can always email our support centre.</p>
 
-                <div class="table-responsive-lg">
-                    <table class="table table-hover border-bottom text-center">
+                <% if (posts.length === 0) { %>
+                    <div class="dash-empty">
+                        <p class="mb-3">You haven't written any posts yet.</p>
+                        <a href="/post/new" class="btn btn-style btn-primary">Write your first post</a>
+                    </div>
+                <% } else { %>
+                    <%# Three quick numbers; categories counts each one once %>
+                    <div class="dash-stats">
+                        <div class="dash-stat">
+                            <span class="dash-stat-label">Posts</span>
+                            <span class="dash-stat-value"><%= posts.length %></span>
+                        </div>
+                        <div class="dash-stat">
+                            <span class="dash-stat-label">Categories</span>
+                            <span class="dash-stat-value"><%= new Set(posts.map((p) => p.category)).size %></span>
+                        </div>
+                        <div class="dash-stat">
+                            <span class="dash-stat-label">Latest post</span>
+                            <span class="dash-stat-value"><%= posts[0].created %></span>
+                        </div>
+                    </div>
+
+                    <%# A real table (caption, column headers) so screen readers can
+                        read it. On phones additions.css turns each row into a card
+                        and shows the data-label before each value. %>
+                    <table class="dash-table">
+                        <caption>All your posts, newest first</caption>
                         <thead>
                             <tr>
-                                <th scope="col" class="text-left">Name</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Edit</th>
+                                <th scope="col">Title</th>
                                 <th scope="col">Category</th>
-                                <th scope="col">Delete</th>
-                                <th scope="col">Date Created</th>
-                                <th scope="col">Last Updated</th>
+                                <th scope="col">Created</th>
+                                <th scope="col">Last updated</th>
+                                <th scope="col"><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="border-top-0">
-                                <td class="text-truncate text-left" style="max-width: 150px;"><a href=""><i
-                                            class="fa fa-book" aria-hidden="true"></i> This is how to be a good
-                                        christian in the presence of the lord</a></td>
-                                <td><small><i class="fa fa-dot-circle-o text-success" aria-hidden="true"></i></small>
-                                    Published</td>
-                                <td><a href=""><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a></td>
-                                <td>Faith</td>
-                                <td><a href=""><i class="fa fa-trash-o" aria-hidden="true"></i></a></td>
-                                <td>@mdo</td>
-                                <td>@mdo</td>
-                            </tr>
-                            <tr>
-                                <td class="text-truncate text-left">I am Jacob</td>
-                                <td>
-                                    <div class="row justify-content-center align-items-center status-dropdown">
-                                        <small><i class="fa fa-dot-circle-o text-success col-3" aria-hidden="true"></i></small>
-                                        <select id="inputState" class="form-control form-control-sm border-0 col-9"> 
-                                            <option>Published</option>
-                                            <option selected>Pub-2</option>
-                                            <option>...</option>
-                                        </select>
-                                    </div>
-                                </td>
-                                <td><a href=""><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a></td>
-                                <td>Love</td>
-                                <td><a href=""><i class="fa fa-trash-o" aria-hidden="true"></i></a></td>
-                                <td>@fat</td>
-                                <td>@fat</td>
-                            </tr>
+                            <% posts.forEach((post) => { %>
+                                <tr>
+                                    <td class="dash-cell-title" data-label="Title">
+                                        <a class="dash-post-title" href="<%= post.url %>"><%= post.title %></a>
+                                    </td>
+                                    <td data-label="Category"><span class="dash-category"><%= post.category %></span></td>
+                                    <td class="dash-date" data-label="Created"><%= post.created %></td>
+                                    <td class="dash-date" data-label="Last updated"><%= post.updated %></td>
+                                    <td class="dash-cell-actions" data-label="Actions">
+                                        <div class="dash-actions">
+                                            <a class="dash-action" href="/post/<%= post.id %>/edit">
+                                                <span class="fa fa-pencil" aria-hidden="true"></span> Edit<span class="sr-only">: <%= post.title %></span>
+                                            </a>
+                                            <%# A form, because deleting changes data (a link would be a GET).
+                                                method-override turns this POST into the DELETE route. %>
+                                            <form action="/post/<%= post.id %>?_method=DELETE" method="POST"
+                                                onsubmit="return confirm('Delete this post? This cannot be undone.')">
+                                                <button type="submit" class="dash-action dash-action-delete">
+                                                    <span class="fa fa-trash-o" aria-hidden="true"></span> Delete<span class="sr-only">: <%= post.title %></span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
                         </tbody>
                     </table>
-                </div>
+                <% } %>
             </div>
         </main>
 
@@ -104,79 +107,9 @@
             <!-- //footer -->
 
             <!-- Template JavaScript -->
-            <script src="assets/js/jquery-3.3.1.min.js"></script>
+            <script src="/assets/js/jquery-3.3.1.min.js"></script>
 
-            <script src="assets/js/theme-change.js"></script>
-
-            <!-- stats number counter-->
-            <script src="assets/js/jquery.waypoints.min.js"></script>
-            <script src="assets/js/jquery.countup.js"></script>
-            <script>
-                $('.counter').countUp();
-            </script>
-            <!-- //stats number counter -->
-
-            <script src="assets/js/owl.carousel.js"></script>
-            <!-- script for banner slider-->
-            <script>
-                $(document).ready(function () {
-                    $('.owl-one').owlCarousel({
-                        loop: true,
-                        margin: 0,
-                        nav: false,
-                        dots: false,
-                        responsiveClass: true,
-                        autoplay: true,
-                        autoplayTimeout: 5000,
-                        autoplaySpeed: 1000,
-                        autoplayHoverPause: false,
-                        responsive: {
-                            0: {
-                                items: 1
-                            },
-                            480: {
-                                items: 1
-                            },
-                            667: {
-                                items: 1
-                            },
-                            1000: {
-                                items: 1,
-                                nav: true
-                            }
-                        }
-                    })
-                })
-            </script>
-            <!-- //script -->
-
-            <!-- script for tesimonials carousel slider -->
-            <script>
-                $(document).ready(function () {
-                    $("#owl-demo1").owlCarousel({
-                        loop: true,
-                        margin: 20,
-                        nav: false,
-                        responsiveClass: true,
-                        responsive: {
-                            0: {
-                                items: 1,
-                                nav: false
-                            },
-                            768: {
-                                items: 2,
-                                nav: false
-                            },
-                            1000: {
-                                items: 3,
-                                nav: false,
-                                loop: false
-                            }
-                        }
-                    })
-                })
-            </script>
-            <!-- //script for tesimonials carousel slider -->
+            <script src="/assets/js/theme-change.js"></script>
 
             <!-- disable body scroll which navbar is in active -->
             <script>
@@ -217,7 +150,7 @@
             </script>
             <!--//MENU-JS-->
 
-            <script src="assets/js/bootstrap.min.js"></script>
+            <script src="/assets/js/bootstrap.min.js"></script>
 
 
 </body>
