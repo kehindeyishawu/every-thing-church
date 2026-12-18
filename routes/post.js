@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const sanitizeHtml = require("sanitize-html");
+const sanitizePost = require("../sanitize-post");
 const {blogPost} = require("../models")
 const {isLoggedIn, postAuthorization} = require("../middlewares");
 const dayjs = require("dayjs");
@@ -14,7 +14,7 @@ router.get("/:id/edit", isLoggedIn, postAuthorization, (req, res)=>{
 router.patch("/:id", isLoggedIn, postAuthorization, (req, res)=>{
     let postImage = req.body.image;
     delete req.body.image;
-    req.body.contentBody = sanitizeHtml(req.body.contentBody, {allowedAttributes: false});
+    req.body.contentBody = sanitizePost(req.body.contentBody);
     req.body.lastUpdated = Date.now(); // shown as "Last updated" on the dashboard
     blogPost.findByIdAndUpdate(req.params.id, req.body, (err, updatedPost)=>{
         if (err){
@@ -55,7 +55,7 @@ router.post("/", isLoggedIn, (req, res)=>{
     const {firstName, lastName, id} = req.user;
     req.body.author = `${firstName} ${lastName}`
     req.body.authorId = id;
-    req.body.contentBody = sanitizeHtml(req.body.contentBody, {allowedAttributes: false});
+    req.body.contentBody = sanitizePost(req.body.contentBody);
     req.body.titleImage = "https://res.cloudinary.com/dhoos5y9x/image/upload/ar_570:380,c_fill,f_auto,g_center,q_auto,w_1200/v1724380728/blog/christ-community.jpg"
     blogPost.create(req.body, (err, createdPost)=>{
         if(err){

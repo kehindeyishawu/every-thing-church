@@ -14,8 +14,10 @@ posts from a dashboard. Built with Node.js, Express, EJS templates and MongoDB.
   passport-local-mongoose)
 - Writer dashboard: all your posts with category and dates, and Edit / Delete
   for each; it becomes a list of cards on phones
-- Post editor with HTML cleaned on the server (sanitize-html), so a post can't
-  carry scripts into other readers' browsers
+- Post editor (TinyMCE) with HTML cleaned on the server (`sanitize-post.js`,
+  using sanitize-html): only formatting tags and safe attributes are kept, so
+  a post can't carry scripts, event handlers or `javascript:` links into other
+  readers' browsers
 - Request data cleaned of MongoDB operators (express-mongo-sanitize), which
   blocks query-injection tricks such as `{"$gt": ""}` in a form field
 - Light and dark theme
@@ -49,7 +51,8 @@ npm test
 ```
 
 Runs the tests in `test/` with Node's built-in test runner (no extra packages).
-They cover the page-link logic in `pagination.js`.
+They cover the page-link logic in `pagination.js` and the post cleaning in
+`sanitize-post.js`.
 
 ## Where things live
 
@@ -61,6 +64,7 @@ They cover the page-link logic in `pagination.js`.
 | `models.js` | The database shapes: users and blog posts |
 | `middlewares.js` | "Must be signed in" and "must own this post" checks |
 | `pagination.js` | Works out which page links to show (`1 … 5 6 7 … 12`) |
+| `sanitize-post.js` | Cleans a post's HTML before it is saved |
 | `views/` | EJS templates; `views/blocks/` holds shared pieces (header, footer, post card, page links) |
 | `public/assets/` | The site template's CSS, JavaScript and images; `css/additions.css` holds the styles added on top |
 | `scripts/seed-dev.js` | Fills a local database with sample data |
